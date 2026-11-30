@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Monitoramento', ~{::main})}">
+<head><title>Incidentes</title></head>
+<body>
+<main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-6xl px-5 py-10 focus:outline-3 focus:outline-offset-4 focus:outline-emerald-950 sm:px-8 sm:py-14">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wider text-emerald-800">Monitoramento</p>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Monitoramento</h1>
+            <p class="mt-2 text-sm text-slate-600">Escolha a aplicação e inspecione seus incidentes no mesmo espaço.</p>
+        </div>
+        <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 text-sm font-semibold text-slate-800 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications(applicationId=${selectedApplicationId})}">Configurar aplicações</a>
+    </div>
+
+    <p th:if="${workflowMessage != null}" class="mt-4 rounded-lg bg-emerald-50 p-3 text-emerald-950" role="status" th:text="${workflowMessage}"></p>
+    <form th:unless="${#lists.isEmpty(applications)}" class="mt-5 rounded-2xl border border-stone-200 bg-white p-4" method="get" th:action="@{/incidents}" data-workspace-filters>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <label for="incident-application" class="block text-sm font-semibold text-slate-800">Aplicação</label>
+                <select id="incident-application" name="applicationId" data-application-choice th:disabled="${#lists.isEmpty(applications)}" class="mt-1 min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-slate-500">
+                    <option value="">Selecione uma aplicação</option>
+                    <option th:each="targetApp : ${applications}" th:value="${targetApp.id}" th:selected="${targetApp.id == selectedApplicationId}" th:text="${targetApp.name + ' · ' + targetApp.origin + (targetApp.enabled ? '' : ' · Inativa')}">Aplicação · origem</option>
+                </select>
+                <p th:if="${#lists.isEmpty(applications)}" class="mt-1 text-sm text-amber-950">Cadastre ou conecte uma aplicação para consultar incidentes.</p>
+                <p th:if="${!#lists.isEmpty(applications) and selectedApplicationId == null}" class="mt-1 text-sm text-slate-600">Selecione uma aplicação para consultar seus incidentes.</p>
+                <p th:if="${selectedApplicationId != null}" class="mt-1 text-sm text-slate-600">A seleção permanece ao atualizar os resultados.</p>
+            </div>
+            <div>
+                <label for="incident-severity" class="block text-sm font-semibold text-slate-800">Severidade</label>
+                <select id="incident-severity" name="severity" th:disabled="${#lists.isEmpty(applications)}" class="mt-1 min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-slate-500">
+                    <option value="">Todas</option>
+                    <option value="TRACE" th:selected="${query.severity == 'TRACE'}">TRACE</option>
+                    <option value="DEBUG" th:selected="${query.severity == 'DEBUG'}">DEBUG</option>
+                    <option value="INFO" th:selected="${query.severity == 'INFO'}">INFO</option>
+                    <option value="WARN" th:selected="${query.severity == 'WARN'}">WARN</option>
+                    <option value="ERROR" th:selected="${query.severity == 'ERROR'}">ERROR</option>
+                    <option value="FATAL" th:selected="${query.severity == 'FATAL'}">FATAL</option>
+                    <option value="UNKNOWN" th:selected="${query.severity == 'UNKNOWN'}">UNKNOWN</option>
+                </select>
+            </div>
+            <div>
+                <label for="incident-status" class="block text-sm font-semibold text-slate-800">Estado</label>
+                <select id="incident-status" name="status" th:disabled="${#lists.isEmpty(applications)}" class="mt-1 min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-slate-500">
+                    <option value="">Todos</option>
+                    <option value="OPEN" th:selected="${query.status == 'OPEN'}">Aberto</option>
+                    <option value="IN_PROGRESS" th:selected="${query.status == 'IN_PROGRESS'}">Em andamento</option>
+                    <option value="RESOLVED" th:selected="${query.status == 'RESOLVED'}">Resolvido</option>
+                </select>
+            </div>
+            <details class="sm:col-span-2 lg:col-span-3" th:open="${query.from != null and !#strings.isEmpty(query.from) or query.to != null and !#strings.isEmpty(query.to)}">
+                <summary class="min-h-11 cursor-pointer text-sm font-semibold text-slate-700">Mais filtros: período UTC</summary>
+                <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="incident-from" class="block text-sm font-semibold text-slate-800">Última ocorrência desde (UTC)</label>
+                <input id="incident-from" name="from" type="date" th:value="${query.from}" th:disabled="${#lists.isEmpty(applications)}" class="mt-1 min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-slate-500">
+            </div>
+            <div>
+                <label for="incident-to" class="block text-sm font-semibold text-slate-800">Última ocorrência até (UTC)</label>
+                <input id="incident-to" name="to" type="date" th:value="${query.to}" th:disabled="${#lists.isEmpty(applications)}" class="mt-1 min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-slate-500">
+            </div>
+            <input type="hidden" name="page" value="0">
+                </div>
+            </details>
+            <input type="hidden" name="size" th:value="${query.size}">
+        </div>
+        <div class="mt-5 flex flex-wrap gap-3">
+            <button type="submit" th:disabled="${#lists.isEmpty(applications)}" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-900 px-5 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950 disabled:cursor-not-allowed disabled:bg-stone-400">Aplicar filtros</button>
+            <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 font-semibold text-slate-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents(applicationId=${selectedApplicationId})}">Limpar filtros</a>
+        </div>
+    </form>
+
+    <section th:if="${#lists.isEmpty(applications)}" class="mt-6 rounded-2xl border border-dashed border-stone-300 bg-white p-6 sm:p-8" aria-labelledby="no-applications-title">
+        <h2 id="no-applications-title" class="text-xl font-semibold text-slate-950">Nenhuma aplicação disponível</h2>
+        <p class="mt-2 max-w-3xl leading-7 text-slate-600">Cadastre uma fonte de arquivos ou conecte uma aplicação pelo starter para começar a consultar incidentes.</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+             <a class="inline-flex min-h-11 items-center rounded-lg bg-emerald-900 px-4 font-semibold text-white hover:bg-emerald-800" th:href="@{/applications/connect}">Adicionar aplicação</a>
+        </div>
+    </section>
+
+    <section class="mt-6 grid gap-4" aria-label="Origem e saúde da aplicação" th:each="targetApp : ${applications}" th:if="${targetApp.id == selectedApplicationId}">
+        <p th:unless="${targetApp.enabled}" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Monitoramento desabilitado. O histórico continua disponível; habilite a aplicação em Configuração para retomar.</p>
+        <p th:if="${targetApp.origin.name() == 'STARTER' and sourceSummary.starterGap}" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">Possível lacuna de eventos na integração. Abra Configuração e conexão para conferir os detalhes.</p>
+        <details class="rounded-2xl border border-stone-200 bg-white p-4" th:classappend="${targetApp.enabled} ? '' : 'application-inactive'">
+            <summary class="min-h-11 cursor-pointer font-semibold text-slate-800"><span th:text="${targetApp.name}">Aplicação</span><span th:unless="${targetApp.enabled}"> · Inativa</span> · Configuração e conexão</summary>
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg font-semibold text-slate-950" th:text="${targetApp.name}">Aplicação</h2>
+                <span class="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-950" th:text="${targetApp.origin.name() == 'FILES' ? 'Origem: arquivos' : 'Origem: integração'}">Origem</span>
+                <span th:if="${targetApp.enabled}" class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">Aplicação habilitada</span>
+                <span th:unless="${targetApp.enabled}" class="rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold text-stone-800">Aplicação desabilitada</span>
+            </div>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Presença ou fonte configurada não confirma que houve ingestão.</p>
+            <a class="mt-2 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline" th:href="${targetApp.origin.name() == 'FILES'} ? @{/applications/{id}/edit(id=${targetApp.id})} : @{/applications/integrated/{id}/edit(id=${targetApp.id})}">Editar configuração</a>
+            <a class="ml-3 inline-flex min-h-11 items-center text-sm text-emerald-900 underline" th:href="@{/applications(applicationId=${targetApp.id})}">Habilitar ou pausar</a>
+            <p class="text-xs text-slate-500">Este resumo é um retrato da abertura da página. Recarregue para atualizar a conexão.</p>
+            <div th:if="${targetApp.origin.name() == 'FILES'}" class="mt-4">
+                <h3 class="font-semibold text-slate-800">Estado das fontes configuradas</h3>
+                <p th:if="${#lists.isEmpty(sourceSummary.files)}" class="mt-2 text-sm text-slate-600">Nenhuma fonte configurada.</p>
+                <ul th:unless="${#lists.isEmpty(sourceSummary.files)}" class="mt-2 grid gap-2 sm:grid-cols-2">
+                    <li th:each="source : ${sourceSummary.files}" class="rounded-lg bg-stone-50 p-3 text-sm text-slate-700">
+                        <span th:text="${source.type == 'FILE' ? 'Arquivo' : source.type == 'DIRECTORY' ? 'Diretório' : 'Tipo indisponível'}">Fonte</span>
+                        <span th:if="${source.state == 'READY'}" class="font-semibold text-emerald-900"> · Configurada</span>
+                        <span th:if="${source.state == 'WAITING_FILE'}" class="font-semibold text-amber-950"> · Aguardando arquivo</span>
+                        <span th:if="${source.state == 'UNREADABLE'}" class="font-semibold text-rose-900"> · Não legível</span>
+                        <span th:if="${source.state == 'UNKNOWN'}" class="font-semibold text-slate-700"> · Estado indisponível</span>
+                    </li>
+                </ul>
+            </div>
+            <div th:if="${targetApp.origin.name() == 'STARTER'}" class="mt-4 rounded-lg bg-stone-50 p-4 text-sm text-slate-700">
+                <div>
+                    <h3 class="font-semibold text-slate-800">Presença da aplicação</h3>
+                    <p th:if="${sourceSummary.starterConnectionState == 'WAITING'}" class="mt-1">Aguardando conexão do starter.</p>
+                    <p th:if="${sourceSummary.starterConnectionState == 'CONNECTED'}" class="mt-1">A aplicação está conectada.</p>
+                    <p th:if="${sourceSummary.starterConnectionState == 'OFFLINE'}" class="mt-1">A aplicação está offline.</p>
+                    <p th:if="${sourceSummary.starterConnectionState == 'DISABLED'}" class="mt-1">A integração está desabilitada.</p>
+                    <p th:if="${sourceSummary.starterConnectionState == 'CONFIGURATION_REQUIRED'}" class="mt-1">Configuração da integração necessária.</p>
+                    <p th:if="${sourceSummary.starterConnectionState != 'WAITING' and sourceSummary.starterConnectionState != 'CONNECTED' and sourceSummary.starterConnectionState != 'OFFLINE' and sourceSummary.starterConnectionState != 'DISABLED' and sourceSummary.starterConnectionState != 'CONFIGURATION_REQUIRED'}" class="mt-1">Estado de presença indisponível.</p>
+                </div>
+                <div class="mt-4">
+                    <h3 class="font-semibold text-slate-800">Instâncias reportadas</h3>
+                    <p th:if="${#lists.isEmpty(sourceSummary.starterInstances) and sourceSummary.starterConnectionState == 'WAITING'}" class="mt-1">Nenhuma instância reportada; aguardando conexão.</p>
+                    <p th:if="${#lists.isEmpty(sourceSummary.starterInstances) and sourceSummary.starterConnectionState != 'WAITING'}" class="mt-1">Nenhuma instância reportada.</p>
+                    <ul th:unless="${#lists.isEmpty(sourceSummary.starterInstances)}" class="mt-2 grid gap-2 sm:grid-cols-2">
+                        <li th:each="instance : ${sourceSummary.starterInstances}" class="rounded-lg border border-stone-200 bg-white p-3">
+                            <p><span class="font-semibold">Identidade:</span> <span th:text="${instance.instanceId}">id da instância</span></p>
+                            <p th:if="${instance.port > 0}" class="mt-1"><span class="font-semibold">Porta:</span> <span th:text="${instance.port}">8080</span></p>
+                            <p th:if="${instance.connected}" class="mt-1 font-semibold text-emerald-900">Conectada</p>
+                            <p th:unless="${instance.connected}" class="mt-1 font-semibold text-slate-700">Offline</p>
+                            <p class="mt-1"><span class="font-semibold">Último recebimento:</span> <time th:if="${instance.lastReceivedAt != null}" th:text="${instance.lastReceivedAt}">data</time><span th:if="${instance.lastReceivedAt == null}">Nenhum recebimento registrado</span></p>
+                        </li>
+                    </ul>
+                </div>
+                <p th:if="${sourceSummary.starterGap}" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">Uma lacuna de origem foi sinalizada. Pode ter ocorrido perda de eventos no buffer volátil ou de posição do cursor durante uma interrupção; esta sinalização não confirma a causa nem garante entrega dos eventos.</p>
+                <p class="mt-3">Presença e último recebimento não confirmam que dados foram analisados nem que um incidente foi ingerido.</p>
+            </div>
+        </details>
+    </section>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+        <button id="incident-poll-toggle" type="button" class="inline-flex min-h-11 items-center rounded-lg border border-emerald-800 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" aria-pressed="false">Pausar atualização</button>
+        <p id="incident-poll-status" class="text-sm text-slate-600" role="status" aria-live="polite">Atualização automática a cada 3 segundos.</p>
+    </div>
+    <div class="mt-4 grid min-w-0 gap-5" th:classappend="${selectedIncidentId != null} ? 'lg:grid-cols-2' : ''">
+        <div class="min-w-0"><div th:replace="~{incidents/fragment :: results}"></div></div>
+        <th:block th:if="${selectedIncidentId != null}"><section th:replace="~{incidents/detail :: inspection}"></section></th:block>
+    </div>
+    <script defer th:src="@{/js/incidents.js}"></script>
+</main>
+</body>
+</html>

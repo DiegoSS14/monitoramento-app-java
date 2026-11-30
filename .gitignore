@@ -1,0 +1,72 @@
+# Maven: saídas de build de todos os módulos
+target/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.apt_generated_tests/
+dependency-reduced-pom.xml
+pom.xml.versionsBackup
+pom.xml.releaseBackup
+pom.xml.next
+release.properties
+
+# Node/Tailwind: dependências e CSS compilado (preservar package-lock.json)
+node_modules/
+.npm/
+/monitor/src/main/resources/static/css/app.css
+
+# Configuração local e segredos (preservar exemplos sem credenciais)
+.env
+.env.*
+!.env.example
+!.env.*.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dados de execução, H2, logs e dumps
+data/
+logs/
+*.log
+*.db
+*.db-*
+*.mv.db
+*.trace.db
+*.lock.db
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# Ferramentas locais de IA e automação de navegador
+.opencode/
+.playwright/
+.playwright-mcp/
+playwright/
+playwright-report/
+blob-report/
+test-results/
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+
+# Cobertura, caches e temporários
+coverage/
+.nyc_output/
+.cache/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# IDEs e arquivos do sistema operacional
+.idea/
+.vscode/
+*.iml
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini

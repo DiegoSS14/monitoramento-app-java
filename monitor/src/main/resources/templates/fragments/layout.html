@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, pageContent)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102c2b">
+    <title th:text="${pageTitle}">Monitor de Logs &amp; Contexto para IA</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900 antialiased">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+    <div class="flex min-h-screen flex-col">
+        <header th:replace="~{fragments/header :: header}">
+            <div>Monitor de Logs &amp; Contexto para IA</div>
+        </header>
+        <main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-5 py-10 focus:outline-3 focus:outline-offset-4 focus:outline-emerald-950 sm:px-8 sm:py-14"
+              th:replace="${pageContent}">
+            <h1>Monitor de Logs &amp; Contexto para IA</h1>
+        </main>
+        <footer class="border-t border-stone-200 bg-white">
+            <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                <p>Monitor de Logs &amp; Contexto para IA</p>
+                <p>© <span data-current-year></span></p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

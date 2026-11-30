@@ -1,0 +1,50 @@
+services:
+  monitor:
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22.21.1-bookworm-slim}
+        MAVEN_IMAGE: ${MAVEN_IMAGE:-maven:3.9.11-eclipse-temurin-21}
+        JAVA_RUNTIME_IMAGE: ${JAVA_RUNTIME_IMAGE:-eclipse-temurin:21.0.8_9-jre-noble}
+    ports:
+      - "127.0.0.1:${MONITOR_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/monitor;DB_CLOSE_ON_EXIT=FALSE
+      MONITOR_ALLOWED_ROOTS_0_ID: app-a
+      MONITOR_ALLOWED_ROOTS_0_PATH: /logs/app-a
+      MONITOR_ALLOWED_ROOTS_1_ID: app-b
+      MONITOR_ALLOWED_ROOTS_1_PATH: /logs/app-b
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65.0
+      MONITOR_INTEGRATION_TOKEN: ${MONITOR_INTEGRATION_TOKEN:-}
+      MONITOR_INTEGRATION_ALLOWED_TARGETS: ${MONITOR_INTEGRATION_ALLOWED_TARGETS:-}
+      MONITOR_INTEGRATION_ALLOWED_INBOUND_HOSTS: ${MONITOR_INTEGRATION_ALLOWED_INBOUND_HOSTS:-}
+    volumes:
+      - monitor-data:/data
+      - type: bind
+        source: ${LOGS_APP_A_HOST:?Configure LOGS_APP_A_HOST in .env}
+        target: /logs/app-a
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${LOGS_APP_B_HOST:?Configure LOGS_APP_B_HOST in .env}
+        target: /logs/app-b
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 128
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+volumes:
+  monitor-data:

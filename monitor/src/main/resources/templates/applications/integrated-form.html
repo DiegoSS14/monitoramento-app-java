@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Editar aplicação integrada', ~{::main})}">
+<head><title>Editar aplicação integrada</title></head>
+<body>
+<main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-4xl px-5 py-10 focus:outline-3 focus:outline-offset-4 focus:outline-emerald-950 sm:px-8 sm:py-14">
+    <a class="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents(applicationId=${integrationApplicationId})}">← Voltar ao monitoramento</a>
+    <header class="mt-5">
+        <p class="text-sm font-semibold uppercase tracking-wider text-emerald-800">Conexão automática</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Editar aplicação integrada</h1>
+        <p class="mt-3 leading-7 text-slate-600">Atualize o nome e o pacote-base usados pelo monitor. A credencial e o estado de habilitação da integração são preservados.</p>
+    </header>
+    <form class="mt-8 space-y-6" method="post" th:object="${integrationForm}" th:action="@{/applications/integrated/{id}(id=${integrationApplicationId})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" th:field="*{version}" th:attr="aria-invalid=${#fields.hasErrors('version') ? 'true' : 'false'}, aria-describedby=${#fields.hasErrors('version') ? 'integration-version-error' : null}">
+        <div th:if="${globalError != null}" class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-950" role="alert" th:text="${globalError}">Revise os dados e tente novamente.</div>
+        <div th:if="${#fields.hasGlobalErrors()}" class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-950" role="alert" aria-labelledby="integration-errors-title">
+            <h2 id="integration-errors-title" class="font-semibold">Não foi possível salvar a configuração</h2>
+            <ul class="mt-2 list-inside list-disc"><li th:each="error : ${#fields.globalErrors()}" th:text="${error.defaultMessage}">Revise os dados informados.</li></ul>
+        </div>
+        <p id="integration-version-error" th:if="${#fields.hasErrors('version')}" th:errors="*{version}" class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-950" role="alert">Recarregue a configuração e tente novamente.</p>
+        <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="integration-details-title">
+            <h2 id="integration-details-title" class="text-xl font-semibold text-slate-950">Dados da aplicação</h2>
+            <div class="mt-6 grid gap-5">
+                <div>
+                    <label for="integration-name" class="block text-sm font-semibold text-slate-800">Nome</label>
+                    <input id="integration-name" type="text" th:field="*{name}" maxlength="80" autocomplete="off" class="mt-2 min-h-12 w-full rounded-lg border border-stone-300 bg-white px-4 text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                           th:classappend="${#fields.hasErrors('name')} ? 'border-rose-600' : ''"
+                           th:attr="aria-invalid=${#fields.hasErrors('name') ? 'true' : 'false'}, aria-describedby=${#fields.hasErrors('name') ? 'integration-name-help integration-name-error' : 'integration-name-help'}">
+                    <p id="integration-name-help" class="mt-2 text-sm text-slate-600">Nome exibido no monitor para você reconhecer a aplicação.</p>
+                    <p id="integration-name-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="mt-2 text-sm font-medium text-rose-800"></p>
+                </div>
+                <div>
+                    <label for="integration-base-package" class="block text-sm font-semibold text-slate-800">Pacote-base Java</label>
+                    <input id="integration-base-package" type="text" th:field="*{basePackage}" maxlength="255" spellcheck="false" autocomplete="off" class="mt-2 min-h-12 w-full rounded-lg border border-stone-300 bg-white px-4 font-mono text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+                           th:classappend="${#fields.hasErrors('basePackage')} ? 'border-rose-600' : ''"
+                           th:attr="aria-invalid=${#fields.hasErrors('basePackage') ? 'true' : 'false'}, aria-describedby=${#fields.hasErrors('basePackage') ? 'integration-base-package-help integration-base-package-error' : 'integration-base-package-help'}">
+                    <p id="integration-base-package-help" class="mt-2 text-sm text-slate-600">Informe o pacote Java onde ficam as classes da sua aplicação, por exemplo <code>com.exemplo.pedidos</code>.</p>
+                    <p id="integration-base-package-error" th:if="${#fields.hasErrors('basePackage')}" th:errors="*{basePackage}" class="mt-2 text-sm font-medium text-rose-800"></p>
+                </div>
+            </div>
+        </section>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a class="inline-flex min-h-12 items-center justify-center rounded-lg border border-stone-300 px-5 font-semibold text-slate-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents(applicationId=${integrationApplicationId})}">Cancelar</a>
+            <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-900 px-6 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950">Salvar aplicação</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

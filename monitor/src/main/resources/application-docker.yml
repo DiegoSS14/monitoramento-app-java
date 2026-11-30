@@ -1,0 +1,17 @@
+server:
+  address: 0.0.0.0
+  error:
+    include-exception: false
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+
+spring:
+  datasource:
+    url: jdbc:h2:file:/data/monitor;DB_CLOSE_ON_EXIT=FALSE
+
+monitor:
+  integration:
+    allowed-targets: ${MONITOR_INTEGRATION_ALLOWED_TARGETS:}

@@ -1,0 +1,29 @@
+<header xmlns:th="http://www.thymeleaf.org" th:fragment="header" class="border-b border-white/10 bg-emerald-950 text-white">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-5 sm:px-8 md:flex-row md:items-center md:justify-between">
+        <a class="inline-flex w-fit items-center gap-3 rounded-sm font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+           th:href="@{/incidents}" aria-label="Monitor de Logs &amp; Contexto para IA — incidentes">
+            <span aria-hidden="true" class="grid size-10 place-items-center rounded-xl bg-emerald-800 text-emerald-100">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-6" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 18V6m0 12h16M8 15v-4m4 4V7m4 8v-6m4 6V9" />
+                </svg>
+            </span>
+            <span class="max-w-64 text-base sm:text-lg">Monitor de Logs <span class="text-emerald-200">&amp; Contexto para IA</span></span>
+        </a>
+        <nav aria-label="Navegação principal">
+            <ul class="flex flex-wrap gap-2">
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-emerald-50 hover:bg-emerald-900 hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                       th:href="@{/incidents(applicationId=${selectedApplicationId})}">Monitoramento</a>
+                </li>
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-emerald-50 hover:bg-emerald-900 hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                       th:href="@{/applications(applicationId=${selectedApplicationId})}">Configuração</a>
+                </li>
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-emerald-50 hover:bg-emerald-900 hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                       th:href="@{/applications/connect}">Adicionar aplicação</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>

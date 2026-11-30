@@ -1,0 +1,12 @@
+{
+  "name": "monitor-log-context-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build:css": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./monitor/src/main/resources/static/css/input.css -o ./monitor/src/main/resources/static/css/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

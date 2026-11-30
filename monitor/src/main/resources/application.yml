@@ -1,0 +1,51 @@
+server:
+  address: 127.0.0.1
+  port: ${MONITOR_PORT:8080}
+  tomcat:
+    max-http-form-post-size: 256KB
+  error:
+    include-exception: false
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: monitor
+  datasource:
+    url: 'jdbc:h2:file:${MONITOR_DATA_DIR:./data}/monitor;DB_CLOSE_ON_EXIT=FALSE'
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+
+monitor:
+  allowed-roots: []
+  integration:
+    allowed-inbound-hosts: ${MONITOR_INTEGRATION_ALLOWED_INBOUND_HOSTS:}
+    token: ${MONITOR_INTEGRATION_TOKEN:}
+    allowed-targets: ${MONITOR_INTEGRATION_ALLOWED_TARGETS:}
+  ingestion:
+    poll-interval-ms: ${MONITOR_INGESTION_POLL_INTERVAL_MS:1000}
+    starter-batch-size: ${MONITOR_INGESTION_STARTER_BATCH_SIZE:25}
+    bootstrap: ${MONITOR_INGESTION_STARTER_BOOTSTRAP:AVAILABLE}
+    max-active-files: 100
+    max-files-per-source: 100
+    max-line-bytes: 16384
+    max-event-bytes: 262144
+    max-event-lines: 1000
+    max-events-per-tick: 100
+    max-chunk-bytes: 65536
+    idle-flush-ms: 2000
+    retention-days: 30
+    retention-incidents: 10000

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::main})}">
+<head><title>Conectar aplicação</title></head>
+<body>
+<main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-4xl px-5 py-10 focus:outline-3 focus:outline-offset-4 focus:outline-emerald-950 sm:px-8 sm:py-14">
+    <a class="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents}">← Voltar ao monitoramento</a>
+    <header class="mt-5">
+        <p class="text-sm font-semibold uppercase tracking-wider text-emerald-800">Conexão automática</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Adicionar aplicação</h1>
+        <p class="mt-3 max-w-3xl leading-7 text-slate-600">Use a integração Spring Boot ou cadastre uma fonte de arquivos. Os dois caminhos levam ao mesmo monitoramento.</p>
+    </header>
+
+    <section class="mt-4 rounded-xl border border-stone-200 bg-white p-4">
+        <h2 class="font-semibold text-slate-900">Prefere ler arquivos de log?</h2>
+        <p class="mt-1 text-sm text-slate-600">Não exige biblioteca no alvo; requer uma raiz de logs autorizada no monitor.</p>
+        <a class="mt-2 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline" th:href="@{/applications/new}">Cadastrar arquivo de log</a>
+    </section>
+    <details open class="mt-5 rounded-xl border border-emerald-200 p-4">
+    <summary class="min-h-11 cursor-pointer text-lg font-semibold text-emerald-950">Integração Spring Boot — recomendado</summary>
+    <ol class="mt-4 space-y-6">
+        <li class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+            <div class="flex gap-4">
+                <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-900 font-semibold text-white">1</span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-xl font-semibold text-slate-950">Instale a biblioteca</h2>
+                    <p class="mt-2 leading-7 text-slate-600">Dependência Maven:</p>
+                    <div class="mt-3 rounded-xl bg-slate-950 p-4 text-sm text-emerald-50">
+                        <pre class="overflow-x-auto"><code id="starter-dependency" class="block whitespace-pre" th:text="${starterDependency}">&lt;dependency&gt;
+  &lt;groupId&gt;dev.logcontext&lt;/groupId&gt;
+  &lt;artifactId&gt;logcontext-spring-boot-starter&lt;/artifactId&gt;
+  &lt;version&gt;0.2.0-SNAPSHOT&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+                        <button type="button" class="mt-3 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-copy-target="starter-dependency" data-copy-feedback="starter-dependency-feedback" data-copy-fallback="starter-dependency-fallback">Copiar dependência</button>
+                        <p id="starter-dependency-feedback" class="mt-2 text-sm text-emerald-100" role="status" aria-live="polite"></p>
+                        <div id="starter-dependency-fallback" class="mt-3" hidden>
+                            <label for="starter-dependency-text" class="block text-sm font-semibold text-emerald-100">Copie a dependência manualmente</label>
+                            <textarea id="starter-dependency-text" readonly rows="6" class="mt-2 min-h-36 w-full resize-y rounded-lg border border-emerald-700 bg-slate-900 p-3 font-mono text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" th:text="${starterDependency}"></textarea>
+                            <button type="button" class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-select-fallback="starter-dependency-text" data-copy-feedback="starter-dependency-feedback">Selecionar</button>
+                            <p class="mt-2 text-sm text-emerald-100">Use Ctrl+C (ou ⌘C) depois de selecionar.</p>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm leading-6 text-slate-600">Se a biblioteca ainda não estiver no repositório Maven configurado, instale-a localmente a partir do projeto:</p>
+                    <div class="mt-3 rounded-xl bg-slate-950 p-4 text-sm text-emerald-50">
+                        <code id="local-install-command" class="block break-all" th:text="${localInstallCommand}">mvn -pl logcontext-protocol,logcontext-spring-boot-starter -am install</code>
+                        <button type="button" class="mt-3 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-copy-target="local-install-command" data-copy-feedback="local-install-feedback" data-copy-fallback="local-install-fallback">Copiar comando</button>
+                        <p id="local-install-feedback" class="mt-2 text-sm text-emerald-100" role="status" aria-live="polite"></p>
+                        <div id="local-install-fallback" class="mt-3" hidden>
+                            <label for="local-install-text" class="block text-sm font-semibold text-emerald-100">Copie o comando manualmente</label>
+                            <textarea id="local-install-text" readonly rows="2" class="mt-2 min-h-16 w-full resize-y rounded-lg border border-emerald-700 bg-slate-900 p-3 font-mono text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" th:text="${localInstallCommand}"></textarea>
+                            <button type="button" class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-select-fallback="local-install-text" data-copy-feedback="local-install-feedback">Selecionar</button>
+                            <p class="mt-2 text-sm text-emerald-100">Use Ctrl+C (ou ⌘C) depois de selecionar.</p>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-sm leading-6 text-slate-600">Adicione a dependência ao projeto Spring Boot que será integrado.</p>
+                </div>
+            </div>
+        </li>
+
+        <li class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+            <div class="flex gap-4">
+                <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-900 font-semibold text-white">2</span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-xl font-semibold text-slate-950">Configure a integração</h2>
+                    <p class="mt-2 leading-7 text-slate-600">Coloque estas propriedades na configuração da aplicação e defina a credencial pela variável de ambiente indicada. O valor do token não é mostrado nem copiado por esta página.</p>
+                    <div class="mt-3 rounded-xl bg-slate-950 p-4 text-sm text-emerald-50">
+                        <pre class="overflow-x-auto"><code id="integration-config" class="block whitespace-pre" th:text="${configSnippet}">logcontext.enabled=true
+logcontext.monitor-url=http://127.0.0.1:8080
+logcontext.application-id=pedidos-api
+logcontext.base-package=com.exemplo.pedidos
+logcontext.integration-token=${LOGCONTEXT_INTEGRATION_TOKEN}</code></pre>
+                        <button type="button" class="mt-3 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-copy-target="integration-config" data-copy-feedback="integration-config-feedback" data-copy-fallback="integration-config-fallback">Copiar configuração</button>
+                        <p id="integration-config-feedback" class="mt-2 text-sm text-emerald-100" role="status" aria-live="polite"></p>
+                        <div id="integration-config-fallback" class="mt-3" hidden>
+                            <label for="integration-config-text" class="block text-sm font-semibold text-emerald-100">Copie a configuração manualmente</label>
+                            <textarea id="integration-config-text" readonly rows="6" class="mt-2 min-h-36 w-full resize-y rounded-lg border border-emerald-700 bg-slate-900 p-3 font-mono text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" th:text="${configSnippet}"></textarea>
+                            <button type="button" class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-emerald-300 px-4 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" data-select-fallback="integration-config-text" data-copy-feedback="integration-config-feedback">Selecionar</button>
+                            <p class="mt-2 text-sm text-emerald-100">Use Ctrl+C (ou ⌘C) depois de selecionar.</p>
+                        </div>
+                    </div>
+                    <ul class="mt-4 list-inside list-disc space-y-2 text-sm leading-6 text-slate-600">
+                        <li>Defina a mesma credencial em <code class="break-all">MONITOR_INTEGRATION_TOKEN</code> no ambiente do monitor e <code class="break-all">LOGCONTEXT_INTEGRATION_TOKEN</code> no ambiente da aplicação. Use um token de 32 a 512 caracteres. Não coloque o segredo no repositório, URL ou logs; esta página não exibe nenhum valor real.</li>
+                        <li>Substitua <code>application-id</code> por um identificador estável e único para esta aplicação.</li>
+                        <li>Use em <code class="break-all">logcontext.base-package</code> o pacote Java onde ficam as classes da sua aplicação, por exemplo <code class="break-all">com.exemplo.pedidos</code>. Essa propriedade substitui a detecção automática do pacote-base quando necessário.</li>
+                    </ul>
+                </div>
+            </div>
+        </li>
+
+        <li class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+            <div class="flex gap-4">
+                <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-900 font-semibold text-white">3</span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-xl font-semibold text-slate-950">Inicie sua aplicação</h2>
+                    <p class="mt-2 leading-7 text-slate-600">O monitor reconhece a aplicação quando ela inicia.</p>
+                    <p class="mt-3 leading-7 text-slate-600"><code class="break-all">localhost</code> e <code class="break-all">127.0.0.1</code> sempre apontam para o próprio ambiente do processo que usa o endereço: no host, para o host; dentro de um contêiner, para aquele contêiner. Se a aplicação estiver em Docker e o monitor no host, use uma rota do contêiner para o host, como <code class="break-all">host.docker.internal</code> quando disponível. Entre contêineres, use uma rede compartilhada e o nome do serviço. Não use localhost para alcançar outro contêiner.</p>
+                    <p class="mt-3 leading-7 text-slate-600"><code class="break-all">logcontext.monitor-url</code> é o endereço do monitor sem path, por exemplo <code class="break-all">http://127.0.0.1:8080</code>. Já <code class="break-all">logcontext.advertised-base-url</code> é o endereço da aplicação alcançável pelo monitor e inclui <code class="break-all">/log-context/v1</code>, por exemplo <code class="break-all">http://host.docker.internal:8080/log-context/v1</code> quando o monitor está em Docker e a aplicação está no host. Ajuste o host e a porta para sua rede.</p>
+                    <p class="mt-3 leading-7 text-slate-600">Na aplicação, configure <code class="break-all">logcontext.allowed-monitor-targets</code> com cada par exato <code class="break-all">host:porta</code> não loopback usado tanto pelo destino do monitor quanto pelo endereço anunciado. Por exemplo, <code class="break-all">logcontext.allowed-monitor-targets=host.docker.internal:8090,host.docker.internal:8080</code> permite esses dois pares; não use esquema, path, curingas ou reticências na lista. Se somente um deles for utilizado, inclua somente esse par.</p>
+                    <p class="mt-3 leading-7 text-slate-600">No ambiente do monitor, inclua o host e a porta exatos do endereço anunciado na lista de endereços permitidos, por exemplo <code class="break-all">MONITOR_INTEGRATION_ALLOWED_TARGETS=host.docker.internal:8080</code> para a aplicação no host do exemplo acima. A permissão do starter não substitui a permissão do monitor. Sem a rota e as permissões correspondentes, a integração não estará disponível.</p>
+                    <p class="mt-3 leading-7 text-slate-600">Sem a integração habilitada, credenciais válidas e endereço de monitor alcançável, a aplicação não será reconhecida. A presença mede heartbeat recente, não garante que eventos foram analisados ou que incidentes foram ingeridos. Depois de conectar, escolha a aplicação em Incidentes para consultar os dados disponíveis.</p>
+                    <aside class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950" aria-label="Ajuda para conexão">
+                        <p><strong>Configuração necessária:</strong> Informe o pacote-base na configuração da integração.</p>
+                        <p class="mt-2"><strong>Conexão não autorizada:</strong> Confira a credencial de integração nos dois lados.</p>
+                    </aside>
+                </div>
+            </div>
+        </li>
+    </ol>
+    </details>
+    <section class="mt-5 rounded-xl bg-emerald-50 p-5">
+        <h2 class="font-semibold text-emerald-950">Terminou a configuração?</h2>
+        <p class="mt-2 text-sm text-slate-700">Inicie o alvo e abra o monitoramento. Selecione a aplicação que aparecer. Presença conectada não confirma ingestão de incidentes.</p>
+        <a class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-emerald-900 px-4 font-semibold text-white" th:href="@{/incidents}">Abrir monitoramento</a>
+    </section>
+
+    <script defer th:src="@{/js/applications.js}"></script>
+</main>
+</body>
+</html>

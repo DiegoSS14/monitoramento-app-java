@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Aplicações', ~{::main})}">
+<head><title>Aplicações</title></head>
+<body>
+<main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-6xl px-5 py-10 focus:outline-3 focus:outline-offset-4 focus:outline-emerald-950 sm:px-8 sm:py-14">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wider text-emerald-800">Aplicações</p>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Configuração das aplicações</h1>
+            <p class="mt-3 max-w-2xl leading-7 text-slate-600">Edite ou pause o monitoramento. Para investigar um problema, abra os incidentes da aplicação.</p>
+        </div>
+        <a class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-emerald-900 px-5 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950"
+           th:href="@{/applications/connect}">Conectar aplicação</a>
+    </div>
+
+    <div th:if="${globalError != null}" class="mt-6 rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-950" role="alert" th:text="${globalError}">Não foi possível alterar o estado da aplicação.</div>
+    <p th:if="${applicationStateMessage != null}" class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950" role="status" th:text="${applicationStateMessage}"></p>
+
+    <details class="mt-5 rounded-xl border border-stone-200 p-4">
+    <summary class="min-h-11 cursor-pointer font-semibold text-slate-800">Formas de adicionar uma aplicação</summary>
+    <section class="mt-3 grid gap-5 md:grid-cols-2" aria-label="Formas de adicionar uma aplicação">
+        <article class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+            <p class="text-sm font-semibold uppercase tracking-wider text-emerald-800">Recomendado</p>
+            <h2 class="mt-2 text-xl font-semibold text-slate-950">Conexão automática</h2>
+            <p class="mt-2 leading-7 text-slate-700">Adicione a dependência à sua aplicação Spring Boot. Ela aparecerá aqui quando iniciar.</p>
+            <a class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-emerald-900 px-5 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/connect}">Ver instruções de conexão</a>
+        </article>
+        <article class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
+            <p class="text-sm font-semibold uppercase tracking-wider text-slate-600">Cadastro manual</p>
+            <h2 class="mt-2 text-xl font-semibold text-slate-950">Arquivo de log (avançado)</h2>
+            <p class="mt-2 leading-7 text-slate-600">Configure uma aplicação e uma fonte de arquivo nas raízes permitidas na configuração do monitor.</p>
+            <a class="mt-5 inline-flex min-h-11 items-center rounded-lg border border-emerald-800 px-5 font-semibold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/new}">Cadastrar arquivo de log</a>
+        </article>
+    </section>
+    </details>
+
+    <section class="mt-10" aria-labelledby="integrated-applications-title">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 id="integrated-applications-title" class="text-2xl font-semibold tracking-tight text-slate-950">Aplicações integradas</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">A presença indica somente que a integração alcança o monitor; não representa análise de logs ou incidentes.</p>
+            </div>
+            <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 text-sm font-semibold text-slate-800 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications(applicationId=${selectedApplicationId})}">Atualizar lista</a>
+        </div>
+        <div th:if="${#lists.isEmpty(integratedApplications)}" class="mt-5 rounded-2xl border border-dashed border-stone-300 bg-white p-6 sm:p-8">
+            <h3 class="font-semibold text-slate-950">Nenhuma aplicação integrada ainda</h3>
+            <p class="mt-2 max-w-2xl leading-7 text-slate-600">Siga as instruções de conexão automática e inicie a aplicação integrada. Também é possível cadastrar uma fonte de arquivo avançada.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <a class="inline-flex min-h-11 items-center rounded-lg bg-emerald-900 px-4 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/connect}">Conectar aplicação</a>
+                <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 font-semibold text-slate-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/new}">Arquivo de log (avançado)</a>
+            </div>
+        </div>
+        <div th:unless="${#lists.isEmpty(integratedApplications)}" class="mt-5 grid gap-4">
+            <article th:each="integratedApp : ${integratedApplications}" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7" th:classappend="${(integratedApp.enabled ? '' : 'application-inactive ') + (integratedApp.id == selectedApplicationId ? 'ring-2 ring-emerald-700' : '')}" th:attr="data-application-id=${integratedApp.id},data-application-enabled=${integratedApp.enabled}">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <h3 class="break-words text-xl font-semibold text-slate-950" th:text="${integratedApp.name}">Nome da aplicação</h3>
+                        <p th:unless="${integratedApp.enabled}" class="mt-2 text-sm font-semibold text-slate-700">Inativa · monitoramento pausado</p>
+                        <p class="mt-2 text-sm text-slate-600">Pacote-base: <span class="break-all" th:text="${integratedApp.basePackage}">com.exemplo.app</span></p>
+                        <p th:if="${#strings.isEmpty(integratedApp.basePackage)}" class="mt-2 text-sm text-amber-950"><strong>Configuração necessária:</strong> Informe o pacote-base na configuração da integração.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <span th:if="${integratedApp.connectionState == 'WAITING'}" class="w-fit rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-950">Aguardando conexão</span>
+                        <span th:if="${integratedApp.connectionState == 'CONNECTED'}" class="w-fit rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">Conectada</span>
+                        <span th:if="${integratedApp.connectionState == 'OFFLINE'}" class="w-fit rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold text-stone-800">Sem conexão</span>
+                        <span th:if="${integratedApp.connectionState == 'DISABLED'}" class="w-fit rounded-full bg-stone-200 px-3 py-1 text-sm font-semibold text-stone-800">Desabilitada</span>
+                        <span th:if="${integratedApp.connectionState == 'CONFIGURATION_REQUIRED'}" class="w-fit rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-950">Configuração necessária</span>
+                    </div>
+                </div>
+                <p th:if="${integratedApp.connectionState == 'WAITING'}" class="mt-3 text-sm leading-6 text-slate-700">Inicie sua aplicação com a integração habilitada.</p>
+                <p th:if="${integratedApp.connectionState == 'CONNECTED'}" class="mt-3 text-sm leading-6 text-slate-700">A integração enviou presença recente. Isso não confirma que eventos foram analisados ou que incidentes foram ingeridos.</p>
+                <p th:if="${integratedApp.connectionState == 'OFFLINE'}" class="mt-3 text-sm leading-6 text-slate-700">A aplicação parou ou não consegue alcançar o monitor.</p>
+                <p th:unless="${integratedApp.enabled}" class="mt-3 text-sm leading-6 text-slate-700">Esta integração está desabilitada no monitor. A ingestão está pausada; o histórico continua disponível. Isso não desliga a aplicação alvo.</p>
+                <p th:if="${integratedApp.connectionState == 'CONFIGURATION_REQUIRED' and !#strings.isEmpty(integratedApp.basePackage)}" class="mt-3 text-sm leading-6 text-amber-950">Confira a configuração da integração antes de iniciar sua aplicação.</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 text-sm font-semibold text-slate-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents(applicationId=${integratedApp.id})}" th:attr="aria-label=${'Ver incidentes de ' + integratedApp.name}">Ver incidentes</a>
+                    <a class="inline-flex min-h-11 items-center rounded-lg border border-emerald-800 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/integrated/{id}/edit(id=${integratedApp.id})}" th:attr="aria-label=${'Editar aplicação ' + integratedApp.name}">Editar</a>
+                </div>
+                <section class="mt-5 border-t border-stone-200 pt-4" aria-label="Instâncias reportadas">
+                    <h4 class="text-sm font-semibold text-slate-800">Instâncias e último contato</h4>
+                    <p th:if="${#lists.isEmpty(integratedApp.instances)}" class="mt-2 text-sm text-slate-600">Nenhuma instância reportada.</p>
+                    <ul th:unless="${#lists.isEmpty(integratedApp.instances)}" class="mt-2 grid gap-2">
+                        <li th:each="instance : ${integratedApp.instances}" class="rounded-lg bg-stone-50 p-3 text-sm text-slate-700">
+                            <span>Instância</span>
+                            <span th:if="${instance.port > 0}"> · porta <span th:text="${instance.port}">8080</span></span>
+                            <span th:if="${instance.connectionState == 'CONNECTED'}"> · Conectada</span>
+                            <span th:if="${instance.connectionState == 'OFFLINE'}"> · Sem conexão</span>
+                            <span th:if="${instance.connectionState == 'WAITING'}"> · Aguardando conexão</span>
+                            <span th:if="${instance.connectionState == 'DISABLED'}"> · Desabilitada</span>
+                            <span th:if="${instance.connectionState == 'CONFIGURATION_REQUIRED'}"> · Configuração necessária</span>
+                            <span th:if="${instance.lastReceivedAt == null}"> · nenhum contato registrado</span>
+                            <span th:unless="${instance.lastReceivedAt == null}"> · último contato <time th:text="${instance.lastReceivedAt}">data</time></span>
+                        </li>
+                    </ul>
+                </section>
+                <details class="mt-4 rounded-lg border border-stone-200 p-3 text-sm text-slate-600">
+                    <summary class="min-h-11 cursor-pointer rounded-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950">Detalhes técnicos</summary>
+                    <dl class="mt-2 grid gap-3">
+                        <div><dt class="font-semibold">Identificador no monitor</dt><dd class="break-all" th:text="${integratedApp.id}">identificador</dd></div>
+                        <div><dt class="font-semibold">Identificador na aplicação</dt><dd class="break-all" th:text="${integratedApp.applicationKey}">identificador externo</dd></div>
+                    </dl>
+                    <ul class="mt-3 grid gap-2">
+                        <li th:each="technicalInstance : ${integratedApp.instances}">Instância: <span class="break-all" th:text="${technicalInstance.instanceId}">identificador</span> · protocolo <span th:text="${technicalInstance.protocolVersion}">versão</span></li>
+                    </ul>
+                </details>
+                <form class="mt-5 border-t border-stone-200 pt-5" method="post" th:action="@{/applications/integrated/{id}/enabled(id=${integratedApp.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="enabled" th:value="${!integratedApp.enabled}">
+                    <input type="hidden" name="expectedVersion" th:value="${integratedApp.version}">
+                    <button class="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:classappend="${integratedApp.enabled} ? 'border border-rose-300 text-rose-900 hover:bg-rose-50' : 'border border-emerald-300 text-emerald-950 hover:bg-emerald-50'" type="submit" th:text="${integratedApp.enabled} ? 'Desabilitar aplicação' : 'Habilitar aplicação'" th:attr="aria-label=${(integratedApp.enabled ? 'Desabilitar aplicação ' : 'Habilitar aplicação ') + integratedApp.name}">Alterar estado</button>
+                </form>
+            </article>
+        </div>
+    </section>
+
+    <section class="mt-10 border-t border-stone-200 pt-8" aria-labelledby="file-applications-title">
+        <h2 id="file-applications-title" class="text-2xl font-semibold tracking-tight text-slate-950">Fontes de arquivo (avançado)</h2>
+        <p class="mt-2 max-w-3xl leading-7 text-slate-600">Cadastros FILES e fontes configuradas permanecem disponíveis aqui. A leitura contínua depende da aplicação habilitada e da fonte acessível; consulte incidentes separadamente no dashboard.</p>
+        <div th:if="${#lists.isEmpty(applications)}" class="mt-5 rounded-2xl border border-dashed border-stone-300 bg-white p-6">
+            <h3 class="font-semibold text-slate-950">Nenhuma fonte de arquivo cadastrada</h3>
+            <p class="mt-2 leading-7 text-slate-600">Se nenhuma raiz estiver configurada, configure <code>monitor.allowed-roots</code> no monitor, com identificador e caminho, ou use as variáveis <code>MONITOR_ALLOWEDROOTS_0_ID</code> e <code>MONITOR_ALLOWEDROOTS_0_PATH</code>. No Docker, configure também um mount somente leitura para a pasta de logs. Reinicie o monitor e volte ao cadastro. A conexão automática não depende dessas raízes.</p>
+            <a class="mt-4 inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 font-semibold text-slate-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/new}">Arquivo de log (avançado)</a>
+        </div>
+        <div th:unless="${#lists.isEmpty(applications)}" class="mt-5 grid gap-5">
+            <article th:each="targetApp : ${applications}" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7" th:classappend="${(targetApp.enabled ? '' : 'application-inactive ') + (targetApp.id == selectedApplicationId ? 'ring-2 ring-emerald-700' : '')}" th:attr="data-application-id=${targetApp.id},data-application-enabled=${targetApp.enabled}">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h3 class="break-words text-xl font-semibold text-slate-950" th:text="${targetApp.name}">Nome da aplicação</h3>
+                            <span th:if="${targetApp.enabled}" class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">Habilitada</span>
+                            <span th:unless="${targetApp.enabled}" class="rounded-full bg-stone-100 px-3 py-1 text-sm font-semibold text-stone-700">Desabilitada</span>
+                        </div>
+                        <p th:unless="${targetApp.enabled}" class="mt-2 text-sm font-semibold text-slate-700">Inativa · monitoramento pausado</p>
+                        <p th:unless="${targetApp.enabled}" class="mt-2 text-sm text-slate-600">A leitura de logs está pausada; o histórico continua disponível. Habilite para retomar.</p>
+                        <dl class="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+                            <div><dt class="font-semibold text-slate-700">Pacote-base</dt><dd class="mt-1 break-all text-slate-600" th:text="${targetApp.basePackage}">com.example.app</dd></div>
+                            <div><dt class="font-semibold text-slate-700">Parser</dt><dd class="mt-1 text-slate-600">Java / Spring</dd></div>
+                        </dl>
+                    </div>
+                    <div class="flex shrink-0 flex-wrap gap-2">
+                        <a class="inline-flex min-h-11 items-center rounded-lg border border-stone-300 px-4 text-sm font-semibold text-slate-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/incidents(applicationId=${targetApp.id})}" th:attr="aria-label=${'Ver incidentes de ' + targetApp.name}">Ver incidentes</a>
+                        <a class="inline-flex min-h-11 items-center rounded-lg border border-emerald-800 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:href="@{/applications/{id}/edit(id=${targetApp.id})}">Editar</a>
+                    </div>
+                </div>
+                <section class="mt-6 border-t border-stone-200 pt-5" th:attr="aria-labelledby=${'sources-heading-' + targetApp.id}">
+                    <h4 class="font-semibold text-slate-900" th:id="${'sources-heading-' + targetApp.id}">Fontes configuradas</h4>
+                    <ul class="mt-3 grid gap-3">
+                        <li th:each="source : ${targetApp.sources}" class="rounded-xl bg-stone-50 p-4">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                                <div class="min-w-0">
+                                    <p class="font-medium text-slate-900"><span th:if="${source.type.name() == 'FILE'}">Arquivo</span><span th:unless="${source.type.name() == 'FILE'}">Diretório</span><span aria-hidden="true"> · </span><span class="break-all" th:text="${source.relativePath}">service.log</span></p>
+                                    <p class="mt-1 text-sm text-slate-600">Identificador da raiz: <span th:text="${source.rootId}">raiz</span></p>
+                                </div>
+                                <span th:if="${source.state.name() == 'READY'}" class="w-fit rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-900">Pronta</span>
+                                <span th:if="${source.state.name() == 'WAITING_FILE'}" class="w-fit rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-950">Aguardando arquivo</span>
+                                <span th:if="${source.state.name() == 'UNREADABLE'}" class="w-fit rounded-full bg-rose-100 px-3 py-1 text-sm font-semibold text-rose-900">Não legível</span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+                <form class="mt-5 border-t border-stone-200 pt-5" method="post" th:action="@{/applications/{id}/enabled(id=${targetApp.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="enabled" th:value="${!targetApp.enabled}">
+                    <input type="hidden" name="expectedVersion" th:value="${targetApp.version}">
+                    <button class="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-950" th:classappend="${targetApp.enabled} ? 'border border-rose-300 text-rose-900 hover:bg-rose-50' : 'border border-emerald-300 text-emerald-950 hover:bg-emerald-50'" type="submit" th:text="${targetApp.enabled} ? 'Desabilitar aplicação' : 'Habilitar aplicação'">Alterar estado</button>
+                </form>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

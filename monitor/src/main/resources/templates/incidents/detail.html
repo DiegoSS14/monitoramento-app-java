@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Detalhe do incidente', ~{::main})}">
+<head><title>Detalhe do incidente</title></head>
+<body>
+<main id="conteudo" tabindex="-1" class="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
+    <section th:replace="~{incidents/detail :: inspection}"></section>
+    <script defer th:src="@{/js/incidents.js}"></script>
+</main>
+<section th:fragment="inspection" id="incident-inspection" tabindex="-1" class="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6" data-incident-detail>
+    <div class="flex" th:classappend="${integratedDetail} ? 'justify-end' : 'justify-start'">
+        <a th:class="${integratedDetail} ? 'inline-flex h-11 w-11 items-center justify-center rounded-lg border border-stone-300 bg-stone-100 text-slate-950 hover:bg-stone-200' : 'inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline'" th:href="@{/incidents(applicationId=${selectedApplicationId},severity=${param.severity},status=${param.status},from=${param.from},to=${param.to},page=${param.page},size=${param.size})}" th:attr="aria-label=${integratedDetail ? 'Fechar inspeção' : 'Voltar aos incidentes'},title=${integratedDetail ? 'Fechar inspeção' : 'Voltar aos incidentes'}">
+            <svg th:if="${integratedDetail}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6"><path d="M6 6L18 18M18 6L6 18"/></svg>
+            <span th:unless="${integratedDetail}">Voltar aos incidentes</span>
+        </a>
+    </div>
+    <p th:if="${statusConflictMessage != null}" class="mt-3 rounded-lg bg-amber-50 p-3 text-amber-950" role="alert" th:text="${statusConflictMessage}"></p>
+    <p class="mt-3 text-sm text-slate-600" th:text="${incident.applicationName}">Aplicação</p>
+    <h2 class="mt-1 break-all text-2xl font-semibold text-slate-950" th:text="${incident.rootExceptionClass != null ? incident.rootExceptionClass : 'Exceção não identificada'}">Exceção</h2>
+    <p th:if="${incident.rootExceptionClass == null}" class="mt-2 text-sm text-amber-950">Causa raiz não extraída dos dados estruturais disponíveis.</p>
+    <div class="mt-3 flex flex-wrap gap-2 text-sm">
+        <span class="rounded-full bg-rose-100 px-3 py-1 font-semibold text-rose-900" th:text="${incident.severity}">ERROR</span>
+        <span class="rounded-full bg-stone-100 px-3 py-1 text-slate-800" th:text="${incident.status.name() == 'OPEN' ? 'Aberto' : incident.status.name() == 'IN_PROGRESS' ? 'Em andamento' : 'Resolvido'}">Estado</span>
+        <span class="rounded-full bg-stone-100 px-3 py-1 text-slate-800"><span th:text="${incident.occurrenceCount}">1</span> ocorrências</span>
+        <span th:if="${incident.lowConfidence}" class="rounded-full bg-amber-100 px-3 py-1 text-amber-950">Baixa confiança no agrupamento</span>
+    </div>
+    <p class="mt-3 break-all text-sm text-slate-700" th:if="${incident.applicationFrameClass != null}">Frame: <span th:text="${incident.applicationFrameClass}"></span>.<span th:text="${incident.applicationFrameMethod}"></span></p>
+    <p class="mt-3 text-sm text-slate-600" th:if="${incident.applicationFrameClass == null}">Frame da aplicação não identificado.</p>
+    <p class="mt-2 text-sm text-slate-600">Última ocorrência: <time th:text="${incident.lastSeen}"></time></p>
+
+    <div class="mt-5 border-y border-stone-200 py-4" data-context-copy>
+        <button type="button" data-copy-context class="min-h-11 rounded-lg bg-emerald-900 px-4 font-semibold text-white hover:bg-emerald-800" th:attr="data-context-url=@{/incidents/{id}/context(id=${incident.id},applicationId=${selectedApplicationId})}">Copiar contexto para IA</button>
+        <a data-view-context aria-haspopup="dialog" aria-controls="context-markdown-modal" class="ml-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900 underline" th:href="@{/incidents/{id}/context(id=${incident.id},applicationId=${selectedApplicationId})}">Visualizar Markdown</a>
+        <p class="mt-2 text-sm text-slate-600">Revise antes de compartilhar. Nada é enviado automaticamente à IA. O contexto usa a última amostra disponível, com a primeira como alternativa.</p>
+        <p class="mt-2 text-sm text-slate-700" data-context-status role="status" aria-live="polite"></p>
+        <div data-context-fallback hidden class="mt-3">
+            <label for="context-markdown-fallback" class="block text-sm font-semibold">Contexto para cópia manual</label>
+            <textarea id="context-markdown-fallback" data-context-textarea readonly rows="10" class="mt-2 w-full rounded-lg border border-stone-300 p-3 font-mono text-sm"></textarea>
+            <button type="button" data-select-context class="mt-2 min-h-11 rounded-lg border border-stone-300 px-4">Selecionar texto</button>
+            <p class="mt-2 text-sm">Use Ctrl+C (ou ⌘C) para copiar.</p>
+        </div>
+        <noscript><p class="mt-2 text-sm">Abra “Visualizar Markdown” para selecionar e copiar o contexto manualmente.</p></noscript>
+        <dialog id="context-markdown-modal" data-context-modal aria-labelledby="context-modal-title" aria-describedby="context-modal-description" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-5 text-slate-800 shadow-xl backdrop:bg-slate-950/60 sm:p-6">
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="context-modal-title" class="text-xl font-semibold text-slate-950">Contexto Markdown</h2>
+                <button type="button" data-close-context autofocus aria-label="Fechar modal" title="Fechar" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-stone-100 text-slate-950 hover:bg-stone-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6"><path d="M6 6L18 18M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <p id="context-modal-description" class="mt-2 text-sm text-slate-600">Revise o texto sanitizado antes de compartilhar. Nada é enviado automaticamente à IA.</p>
+            <p data-modal-status role="status" aria-live="polite" class="mt-3 text-sm text-slate-700"></p>
+            <div data-modal-content hidden class="mt-4">
+                <label for="context-modal-markdown" class="block text-sm font-semibold">Markdown para revisão e cópia</label>
+                <textarea id="context-modal-markdown" data-modal-textarea readonly rows="16" spellcheck="false" class="mt-2 max-h-[50dvh] w-full rounded-lg border border-stone-300 bg-stone-50 p-3 font-mono text-sm"></textarea>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button type="button" data-modal-copy class="min-h-11 rounded-lg bg-emerald-900 px-4 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Copiar texto</button>
+                </div>
+            </div>
+        </dialog>
+    </div>
+
+    <form class="mt-4" method="post" th:action="@{/incidents/{id}/status(id=${incident.id})}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="workspace" th:value="${integratedDetail}">
+        <input type="hidden" name="applicationId" th:value="${selectedApplicationId}">
+        <input type="hidden" name="expectedStatus" th:value="${incident.status.name()}">
+        <input type="hidden" name="expectedOccurrenceCount" th:value="${incident.occurrenceCount}">
+        <input type="hidden" name="expectedLastSeen" th:value="${incident.lastSeen}">
+        <input type="hidden" name="statusFilter" th:value="${param.status != null ? param.status[0] : ''}">
+        <input type="hidden" name="severity" th:value="${param.severity != null ? param.severity[0] : ''}">
+        <input type="hidden" name="from" th:value="${param.from != null ? param.from[0] : ''}">
+        <input type="hidden" name="to" th:value="${param.to != null ? param.to[0] : ''}">
+        <input type="hidden" name="page" th:value="${param.page != null ? param.page[0] : '0'}">
+        <input type="hidden" name="size" th:value="${param.size != null ? param.size[0] : '25'}">
+        <label for="next-incident-status" class="block text-sm font-semibold text-slate-800">Estado do incidente</label>
+        <div class="mt-2 flex flex-wrap gap-2">
+            <select id="next-incident-status" name="status" class="min-h-11 rounded-lg border border-stone-300 px-3">
+                <option value="OPEN" th:selected="${incident.status.name() == 'OPEN'}">Aberto</option>
+                <option value="IN_PROGRESS" th:selected="${incident.status.name() == 'IN_PROGRESS'}">Em andamento</option>
+                <option value="RESOLVED" th:selected="${incident.status.name() == 'RESOLVED'}">Resolvido</option>
+            </select>
+            <button type="submit" class="min-h-11 rounded-lg border border-emerald-800 px-4 font-semibold text-emerald-950">Salvar estado</button>
+        </div>
+    </form>
+
+    <section class="mt-6" aria-labelledby="evidence-title">
+        <h3 id="evidence-title" class="text-lg font-semibold text-slate-950">Evidência sanitizada</h3>
+        <article th:with="sample=${incident.lastSample != null ? incident.lastSample : incident.firstSample}" class="mt-3 min-w-0">
+            <th:block th:if="${sample != null}">
+                <p class="text-sm font-semibold" th:text="${incident.lastSample != null ? 'Última amostra' : 'Primeira amostra (última indisponível)'}"></p>
+                <div th:replace="~{incidents/detail :: sampleEvidence(${sample})}"></div>
+            </th:block>
+            <p th:if="${sample == null}" class="text-sm text-slate-600">Não há amostras disponíveis para este incidente.</p>
+        </article>
+        <details th:if="${incident.firstSample != null and incident.lastSample != null}" class="mt-4 rounded-lg border border-stone-200 p-3">
+            <summary class="min-h-11 cursor-pointer font-semibold text-slate-800">Ver primeira amostra</summary>
+            <div th:replace="~{incidents/detail :: sampleEvidence(${incident.firstSample})}"></div>
+        </details>
+    </section>
+    <details class="mt-4 rounded-lg border border-stone-200 p-3">
+        <summary class="min-h-11 cursor-pointer font-semibold text-slate-800">Detalhes do agrupamento</summary>
+        <p class="text-sm">Primeira ocorrência: <time th:text="${incident.firstSeen}"></time></p>
+        <p class="mt-2 break-all text-sm">Fingerprint estrutural: v<span th:text="${incident.fingerprintVersion}"></span> · <span th:text="${incident.fingerprint}"></span></p>
+        <p class="mt-2 text-sm text-slate-600">A causa extraída e o frame são evidências, não um diagnóstico técnico confirmado.</p>
+    </details>
+</section>
+<div th:fragment="sampleEvidence(sample)" class="min-w-0">
+    <p class="mt-2 text-xs text-slate-600"><time th:text="${sample.timestamp}"></time> · Política: <span th:text="${sample.policyId}"></span> / <span th:text="${sample.policyVersion}"></span></p>
+    <p th:if="${#lists.contains(sample.flags, 'TRUNCATED')}" class="mt-2 text-sm font-semibold text-amber-950">Amostra truncada.</p>
+    <p th:if="${#lists.contains(sample.flags, 'SANITIZATION_FAILED')}" class="mt-2 text-sm font-semibold text-rose-900">Falha de sanitização; conteúdo pode estar indisponível.</p>
+    <p th:if="${sample.message != null}" class="mt-3 whitespace-pre-wrap break-words text-sm text-slate-800" th:text="${sample.message}"></p>
+    <div th:if="${sample.stackTraceText != null}" class="mt-3 overflow-x-auto rounded-lg bg-slate-950 p-3 text-sm text-slate-100"><pre class="min-w-max whitespace-pre font-mono" th:text="${sample.stackTraceText}"></pre></div>
+    <p th:if="${sample.message == null and sample.stackTraceText == null}" class="mt-3 text-sm text-slate-600">Texto livre não disponível nesta amostra.</p>
+    <details class="mt-3 text-sm text-slate-600">
+        <summary class="min-h-11 cursor-pointer">Metadados da amostra</summary>
+        <p th:if="${sample.logger != null}" class="break-all">Logger: <span th:text="${sample.logger}"></span></p>
+        <p th:if="${sample.thread != null}" class="break-words">Thread: <span th:text="${sample.thread}"></span></p>
+        <ul class="mt-2 flex flex-wrap gap-2" aria-label="Flags da amostra"><li th:each="flag : ${sample.flags}" class="rounded bg-amber-100 px-2 py-1 text-xs text-amber-950" th:text="${flag}"></li></ul>
+        <ul class="mt-2 flex flex-wrap gap-2" aria-label="Categorias de sanitização"><li th:each="reason : ${sample.suppressionReasons}" class="rounded bg-stone-100 px-2 py-1 text-xs" th:text="${reason}"></li></ul>
+    </details>
+</div>
+</body>
+</html>
